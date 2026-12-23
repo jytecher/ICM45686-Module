@@ -1,3 +1,5 @@
+// Jytecher（原JYTech）ICM45686 串口输出示例
+// 官网: www.jytecher.com | QQ技术交流群: 1047015163
 /*
  * Copyright (c) 2021, Texas Instruments Incorporated
  * All rights reserved.
@@ -101,7 +103,8 @@ int main(void)
     TimeA1_Init();
 
     printf("\r\n=========================================\r\n");
-    printf("  ICM45686 raw data driver demo\r\n");
+    printf("  Jytecher (formerly JYTech) ICM45686 Demo\r\n");
+	printf("  Web: www.jytecher.com  QQ: 1047015163\r\n");
     printf("  Output: accel / gyro / temperature\r\n");
     printf("-----------------------------------------\r\n");
     printf("=========================================\r\n");

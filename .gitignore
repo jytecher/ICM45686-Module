@@ -14,6 +14,7 @@ Desktop.ini
 *.o
 *.obj
 *.d
+*.d_raw
 *.elf
 *.axf
 *.out
@@ -40,6 +41,12 @@ JLinkSettings.ini
 **/Release/
 **/.clangd/.cache/
 compile_commands.json
+
+# ESP-IDF / PlatformIO / Python 缓存
+**/build/
+**/.pio/
+**/__pycache__/
+sdkconfig.old
 
 # 日志
 *.log

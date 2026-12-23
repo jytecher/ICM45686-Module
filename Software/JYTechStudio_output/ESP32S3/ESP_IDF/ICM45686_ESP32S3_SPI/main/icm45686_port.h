@@ -1,0 +1,24 @@
+#ifndef ICM45686_PORT_H
+#define ICM45686_PORT_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*
+ * ICM45686 驱动与 ESP32-S3 (ESP-IDF) SPI 底层适配层。
+ * 默认接线（ESP32-S3 SPI2_HOST / FSPI）：
+ *   CS   -> GPIO10
+ *   MOSI -> GPIO11
+ *   SCLK -> GPIO12
+ *   MISO -> GPIO13
+ */
+
+int setup_imu(int use_ln, int accel_en, int gyro_en);
+int bsp_IcmGetRawData(float accel_mg[3], float gyro_dps[3], float *temp_degc);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

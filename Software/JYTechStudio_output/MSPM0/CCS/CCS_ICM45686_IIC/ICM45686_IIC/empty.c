@@ -1,3 +1,5 @@
+// Jytecher（原JYTech）ICM45686 上位机二进制帧输出示例
+// 官网: www.jytecher.com | QQ技术交流群: 1047015163
 /*
  * Copyright (c) 2021, Texas Instruments Incorporated
  * All rights reserved.
@@ -41,7 +43,7 @@ float accel_mg[3];
 float gyro_dps[3];
 float temperature_degc;
 
-static void JYTech_SendFrame(void)
+static void Jytecher_SendFrame(void)
 {
     uint8_t frame[56] = {0};
     int16_t accel_raw[3];
@@ -127,6 +129,9 @@ void TIMER_0_INST_IRQHandler(void)
 //IIC 模式接线
 // PA0------------------------SDA
 // PA1------------------------SCL
+// Pin1(AD0/SDO) 注意：v1.0 模块板载上拉（悬空=0x69，接GND=0x68）；
+// v1.2 模块无上下拉，I2C 模式禁止悬空，必须外接 VCC(0x69) 或 GND(0x68)！
+// I2C 地址可在 icm45686_port 中通过 ICM_I2C_ADDR 宏配置（ICM_I2C_ADDR_HIGH / ICM_I2C_ADDR_LOW）
 
 int main(void)
 {
@@ -140,7 +145,7 @@ int main(void)
 
     while (1)
     {
-        JYTech_SendFrame();
+        Jytecher_SendFrame();
         delay_ms(50);
     }
 }

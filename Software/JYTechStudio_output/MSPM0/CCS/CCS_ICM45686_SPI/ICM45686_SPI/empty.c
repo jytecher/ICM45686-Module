@@ -1,3 +1,5 @@
+// Jytecher（原JYTech）ICM45686 上位机二进制帧输出示例
+// 官网: www.jytecher.com | QQ技术交流群: 1047015163
 /*
  * Copyright (c) 2021, Texas Instruments Incorporated
  * All rights reserved.
@@ -41,7 +43,7 @@ float accel_mg[3];
 float gyro_dps[3];
 float temperature_degc;
 
-static void JYTech_SendFrame(void)
+static void Jytecher_SendFrame(void)
 {
     uint8_t frame[56] = {0};
     int16_t accel_raw[3];
@@ -131,7 +133,7 @@ int main(void)
 
     while (1)
     {
-        JYTech_SendFrame();
+        Jytecher_SendFrame();
         delay_ms(50);
     }
 }

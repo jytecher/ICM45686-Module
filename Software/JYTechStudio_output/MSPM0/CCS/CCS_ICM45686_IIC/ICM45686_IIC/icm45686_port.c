@@ -9,7 +9,21 @@
 #include "bsp_spi.h"
 #elif defined(ICM_USE_I2C)
 #include "I2C_communication.h"
-#define ICM_I2C_ADDR 0x69
+/*
+ * I2C 7位从机地址宏配置（由模块 Pin1/AD0 引脚电平决定）：
+ *   - ICM_I2C_ADDR_LOW  (0x68): Pin1(AD0) 接 GND
+ *   - ICM_I2C_ADDR_HIGH (0x69): Pin1(AD0) 接 VCC(3.3V)
+ * 模块硬件版本差异注意：
+ *   - ICM45686 v1.0 模块：Pin1(AD0) 板载上拉，悬空默认为 0x69，接 GND 为 0x68；
+ *   - ICM45686 v1.2 模块：Pin1(AD0) 无板载上下拉，I2C 模式下禁止悬空，
+ *                         必须手动外接 VCC(3.3V) 选 0x69 或外接 GND 选 0x68！
+ * 修改下方 ICM_I2C_ADDR 宏即可切换（也可通过编译宏 -DICM_I2C_ADDR=0x68 覆盖）。
+ */
+#define ICM_I2C_ADDR_LOW   0x68U
+#define ICM_I2C_ADDR_HIGH  0x69U
+#ifndef ICM_I2C_ADDR
+#define ICM_I2C_ADDR       ICM_I2C_ADDR_HIGH
+#endif
 #endif
 
 #define UI_I2C  0 /**< identifies I2C interface. */

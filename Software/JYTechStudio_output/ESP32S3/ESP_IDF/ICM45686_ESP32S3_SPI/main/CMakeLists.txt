@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "IMU.c"
+        "icm45686_port.c"
+        "ICM45686/inv_imu_driver.c"
+        "ICM45686/inv_imu_transport.c"
+    INCLUDE_DIRS
+        "."
+        "ICM45686"
+    REQUIRES
+        driver
+)

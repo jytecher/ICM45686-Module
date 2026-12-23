@@ -1,11 +1,14 @@
-# ICM45686 示例工程
+# ICM45686 示例工程（Jytecher / 原JYTech）
 
-本目录提供 ICM45686 在 MSPM0 和 STM32 平台上的参考工程，并按串口输出格式分为两个版本：
+> **Jytecher（原JYTech）** 专注高精度 MEMS 陀螺仪与惯性导航（IMU / AHRS）模块研发。
+> 更多产品手册、上位机软件与示例更新请访问官网：**[www.jytecher.com](https://www.jytecher.com)** ｜ QQ 技术交流群：**`1047015163`**
 
-- `纯串口输出/`：保留原始示例，通过串口输出可直接阅读的文本数据。
-- `JYTech上位机输出/`：通过串口输出 JYTech AHRS Studio 可解析的 56 字节二进制数据帧。
+本目录提供 ICM45686 在 MSPM0、STM32、ESP32-S3 和 Arduino 平台上的参考工程，并按串口输出格式分为两个版本：
 
-两个目录中的传感器初始化、I2C/SPI 驱动和硬件接线方式保持一致，区别仅在应用层串口输出格式。请勿使用普通串口助手的文本模式查看 JYTech 版本，否则会显示乱码。
+- `UART_output/`（纯串口输出）：通过串口输出可直接阅读的文本数据。
+- `JYTechStudio_output/`（Jytecher（原JYTech）上位机输出）：通过串口输出 **JYTech AHRS Studio** 可解析的 56 字节二进制数据帧。
+
+两个目录中的传感器初始化、I2C/SPI 驱动和硬件接线方式保持一致，区别仅在应用层串口输出格式。请勿使用普通串口助手的文本模式查看上位机二进制版本，否则会显示乱码。
 
 ## 支持的工程
 
@@ -15,23 +18,43 @@
 | MSPM0G3507 | Keil MDK | I2C、SPI |
 | STM32F103 | Keil MDK | I2C、SPI |
 | STM32F407 | Keil MDK/HAL | 由工程配置选择 |
+| ESP32-S3 | PlatformIO (Arduino) | I2C、SPI |
+| ESP32-S3 | ESP-IDF | I2C、SPI |
 | Arduino | Arduino IDE | I2C |
 
 各子工程的具体接线和导入方法见其内部 `README.md`。
 
-## 纯串口输出
+## 模块硬件版本（v1.0 vs v1.2）与 I2C Pin1 (`AD0`) 接线说明
 
-纯串口版本原封不动保留原示例行为，默认使用 `115200 8N1`，周期输出以下物理量：
+> [!IMPORTANT]
+> 请务必先核对您手中 ICM45686 模块背面的硬件版本号（**v1.0** 或 **v1.2**），两者在 `Pin1 (AD0 / SDO)` 引脚的上下拉电路上存在差异：
+
+| 模块硬件版本 | `Pin1 (AD0 / SDO)` 板载电路 | I2C 模式接线要求 | 对应 7 位 I2C 地址 |
+| --- | --- | --- | --- |
+| **ICM45686 v1.0** | **板载上拉电阻** | 悬空默认高电平（`0x69`）；接 `GND` 为 `0x68` | 悬空 / 接 `3V3` = `0x69`，接 `GND` = `0x68` |
+| **ICM45686 v1.2** | **无板载上下拉电阻** | **禁止悬空！** 必须由外部手动接 `3V3`（`0x69`）或 `GND`（`0x68`） | 接 `3V3` = `0x69`，接 `GND` = `0x68` |
+
+- **代码宏配置方式**：所有 I2C / 混合工程均在 `icm45686_port.c`（或 `icm45686_port.cpp` / `icm45686.ino`）顶部提供了统一的宏定义，按实际 `Pin1(AD0)` 接线二选一即可（也支持通过编译器 `-DICM_I2C_ADDR=0x68` 覆盖）：
+  ```c
+  #define ICM_I2C_ADDR_LOW   0x68U  /* Pin1(AD0) 接 GND */
+  #define ICM_I2C_ADDR_HIGH  0x69U  /* Pin1(AD0) 接 VCC(3.3V) */
+  #define ICM_I2C_ADDR       ICM_I2C_ADDR_HIGH
+  ```
+- **SPI 模式**：`Pin1` 作为 `MISO (SDO)` 直连主控 SPI MISO，无需额外上下拉。
+
+## 纯串口输出 (`UART_output/`)
+
+默认使用 `115200 8N1`，周期输出以下物理量：
 
 - 三轴加速度，单位 `mg`
 - 三轴角速度，单位 `°/s`
-- 温度，单位 `°C`（Arduino 原始示例除外）
+- 温度，单位 `°C`
 
 该版本适合使用串口助手观察数据、验证传感器接线和移植底层驱动。
 
-## JYTech 上位机输出
+## Jytecher（原JYTech）上位机输出 (`JYTechStudio_output/`)
 
-JYTech 版本默认使用 `115200 8N1`，不输出启动提示或调试文本，只连续发送固定 56 字节二进制帧。在 JYTech AHRS Studio 启动时请选择 **ICM45686** 产品。
+上位机版本默认使用 `115200 8N1`，不输出启动提示或调试文本，只连续发送固定 56 字节二进制帧。在 **JYTech AHRS Studio** 启动时请选择 **ICM45686** 产品。
 
 ### 帧格式
 
@@ -57,15 +80,15 @@ JYTech 版本默认使用 `115200 8N1`，不输出启动提示或调试文本，
 
 - MSPM0 CCS：约 20 Hz
 - MSPM0 Keil、STM32F103：约 100 Hz
-- STM32F407、Arduino：约 50 Hz
+- STM32F407、ESP32-S3、Arduino：约 50 Hz
 
 这些示例仅负责采集 ICM45686 并向上位机发送加速度、角速度和温度，不包含 G356 固件中的校准、Mahony 姿态融合、Flash 配置或下行控制命令处理。
 
 ## 使用注意
 
-1. 根据硬件连接选择正确的 I2C 或 SPI 工程。
+1. 根据硬件连接选择正确的 I2C 或 SPI 工程；I2C 模式下请务必按上表确认 v1.0 / v1.2 的 `Pin1(AD0)` 接线与 `ICM_I2C_ADDR` 宏配置。
 2. 确认串口波特率为 115200。
-3. JYTech 版本必须以二进制方式发送完整数据帧，不要在同一串口插入 `printf`、`Serial.print` 等文本。
+3. 上位机版本必须以二进制方式发送完整数据帧，不要在同一串口插入 `printf`、`Serial.print` 等文本。
 4. 所有多字节字段均按小端序发送，目标 MCU 和上位机需使用 IEEE 754 单精度浮点格式。
 5. 修改量程后必须同步调整加速度和角速度换算系数，否则上位机显示值会不正确。
 
@@ -76,3 +99,24 @@ Keil SPI 示例位于 `JYTechStudio_output/MSPM0/KEIL/icm45686_SPI/icm45686_SPI/
 Keil 自带的 TI XDS/CMSIS-DAP 插件在部分 XDS110 环境中无法识别探针。该工程已配置为在 **F7（Build）** 成功后自动调用 TI UniFlash 完成写入、校验、系统复位和运行。请勿使用 **F8** 下载。
 
 默认要求 UniFlash 安装在 `C:\ti\uniflash_9.2.0`。如安装在其他目录，请设置环境变量 `UNIFLASH_ROOT` 为 UniFlash 根目录。详细说明见 Keil 工程内的 `KEIL_XDS110_FLASH.md`。
+
+## ESP32-S3 示例工程
+
+ESP32-S3 示例同时提供 **PlatformIO (Arduino)** 和 **ESP-IDF** 两套工程，分别位于：
+
+- 纯串口输出：`UART_output/ESP32S3/PlatformIO/` 与 `UART_output/ESP32S3/ESP_IDF/`
+- Jytecher（原JYTech）上位机输出：`JYTechStudio_output/ESP32S3/PlatformIO/` 与 `JYTechStudio_output/ESP32S3/ESP_IDF/`
+
+每套工程均拆分为独立的 SPI（`ICM45686_ESP32S3_SPI`）和 I2C（`ICM45686_ESP32S3_IIC`）子工程，复用 TDK 官方 ICM45686 驱动，默认引脚如下：
+
+- **SPI（`SPI2_HOST` / FSPI，8 MHz，Mode 3）**：CS=`GPIO10`，MOSI=`GPIO11`，SCLK=`GPIO12`，MISO=`GPIO13`
+- **I2C（`I2C_NUM_0`，400 kHz）**：SDA=`GPIO8`，SCL=`GPIO9`，通过 `ICM_I2C_ADDR` 宏选择 `0x69` / `0x68`（v1.2 模块 `Pin1(AD0)` 须外接 `3V3` 或 `GND`）
+
+ESP-IDF 的上位机版本已通过 `sdkconfig.defaults` 关闭启动与系统日志，并通过 `UART0` 直接写入原始二进制帧，避免 `stdout` 的换行符转换破坏帧格式。详细编译与烧录方法见各子工程内的 `README.md`。
+
+---
+
+## 关于 Jytecher（原JYTech）与技术支持
+
+- **官方网站**：[https://www.jytecher.com](https://www.jytecher.com)（获取最新 IMU/AHRS 模块资料、上位机软件与 SDK）
+- **QQ 技术交流群**：`1047015163`（欢迎进群交流驱动移植、姿态解算与硬件选型）
